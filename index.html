@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siggy Roasts</title>
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.card {
+  background: rgba(2, 6, 23, 0.95);
+  padding: 30px;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  border: 1px solid rgba(0, 255, 153, 0.2);
+  box-shadow: 0 0 40px rgba(0, 255, 150, 0.15);
+}
+
+.ritual-logo-top {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  margin-bottom: 15px;
+  border: 2px solid #00ff99;
+}
+
+h1 {
+  color: #00ff99;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: white;
+  font-size: 16px;
+  margin-top: 18px;
+}
+
+button.primary {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #00ff99;
+  color: #020617;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+.loader {
+  display: none;
+  color: #00ff99;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+#generatedPreview {
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 15px;
+  display: none;
+  border: 2px solid #334155;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn-secondary {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  background: #1e293b;
+  color: white;
+  border: 1px solid #334155;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+footer {
+  margin-top: 25px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+canvas { display: none; }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <img class="ritual-logo-top" src="https://i.postimg.cc/mghF88WQ/images-(20).jpg" />
+
+  <h1>Siggy Roasts</h1>
+  <div class="subtitle">Enter your X username</div>
+
+  <input id="username" type="text" placeholder="eg: joshsimenhoff" />
+
+  <button class="primary" onclick="startProcess()">🔥 Roast Me</button>
+
+  <div class="loader" id="loader">Preparing Siggy judgment 🐈‍⬛</div>
+
+  <img id="generatedPreview" />
+
+  <div class="btn-group" id="actions" style="display:none;">
+    <button class="btn-secondary" onclick="shareToX()">Share on X</button>
+    <button class="btn-secondary" onclick="downloadImage()">Download</button>
+  </div>
+</div>
+
+<footer>Built by 0xTanoy</footer>
+
+<canvas id="cardCanvas" width="1200" height="630"></canvas>
+
+<script>
+const roasts = [
+  "Refresh Discord less, ship code more.",
+  "Still early but emotionally committed already.",
+  "Siggy sees your contribution history.",
+  "Quiet contributor loud inner chaos.",
+  "You call it vibes Siggy calls it obsession."
+]
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = "anonymous"
+    img.onload = () => resolve(img)
+    img.onerror = () => reject()
+    img.src = src
+  })
+}
+
+async function startProcess() {
+  const username = document.getElementById("username").value.trim()
+  if (!username) {
+    alert("Please enter an X username")
+    return
+  }
+
+  document.getElementById("loader").style.display = "block"
+  document.getElementById("actions").style.display = "none"
+
+  const roast = roasts[Math.floor(Math.random() * roasts.length)]
+  const level = Math.floor(Math.random() * 5) + 6
+
+  try {
+    await generateCanvas(username, roast, level)
+    document.getElementById("generatedPreview").style.display = "block"
+    document.getElementById("actions").style.display = "flex"
+  } catch {
+    alert("Could not load profile picture. Try another username.")
+  }
+
+  document.getElementById("loader").style.display = "none"
+}
+
+async function generateCanvas(username, roast, level) {
+  const canvas = document.getElementById("cardCanvas")
+  const ctx = canvas.getContext("2d")
+
+  ctx.fillStyle = "#020617"
+  ctx.fillRect(0,0,1200,630)
+
+  ctx.strokeStyle = "#00ff99"
+  ctx.lineWidth = 16
+  ctx.strokeRect(0,0,1200,630)
+
+  const pfpSrc = `https://unavatar.io/x/${username}`
+  const logoSrc = "https://i.postimg.cc/mghF88WQ/images-(20).jpg"
+
+  const [pfp, logo] = await Promise.all([
+    loadImage(pfpSrc),
+    loadImage(logoSrc)
+  ])
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(200,315,110,0,Math.PI*2)
+  ctx.clip()
+  ctx.drawImage(pfp,90,205,220,220)
+  ctx.restore()
+
+  ctx.drawImage(logo,1020,40,120,120)
+
+  ctx.fillStyle="#00ff99"
+  ctx.font="bold 40px Arial"
+  ctx.fillText("SIGGY ROAST METER",360,150)
+
+  for(let i=0;i<10;i++){
+    ctx.fillStyle=i<level?"#00ff99":"#1e293b"
+    ctx.fillRect(360+i*65,180,55,20)
+  }
+
+  ctx.fillStyle="#fff"
+  ctx.font="bold 48px Arial"
+  ctx.fillText("@"+username,360,300)
+
+  ctx.font="italic 34px Arial"
+  ctx.fillText(`"${roast}"`,360,380)
+
+  document.getElementById("generatedPreview").src =
+    canvas.toDataURL("image/png")
+}
+
+function downloadImage(){
+  const link=document.createElement("a")
+  link.download="siggy_roast.png"
+  link.href=document.getElementById("generatedPreview").src
+  link.click()
+}
+
+function shareToX(){
+  const username = document.getElementById("username").value.trim()
+
+  const text = encodeURIComponent(
+`Siggy roasted me 🐈‍⬛🔥
+
+Tried this fun community tool built around Ritual.
+Check it out 👇
+
+@${username}
+
+@joshsimenhoff @0xMadScientist @dunken9718 @cryptooflashh @Majorproject5 @mongdiny7 @Jez_Cryptoz`
+  )
+
+  window.open(
+    `https://twitter.com/intent/tweet?text=${text}`,
+    "_blank"
+  )
+}
+</script>
+
+</body>
+</html>
